@@ -73,6 +73,7 @@ class SimpleProxyController extends Controller
     {
         $headers = $this->filterResponseHeaders($response->getHeaders());
         $headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+        $headers['Connection'] = 'keep-alive';
         $headers['X-Accel-Buffering'] = 'no';
 
         $body = $response->getBody();
@@ -85,7 +86,12 @@ class SimpleProxyController extends Controller
             }
 
             while (!$body->eof()) {
-                echo $body->read(8192);
+                try {
+                    echo $body->read(8192);
+                } catch (\Throwable $e) {
+                    // 上游连接中断时 read() 可能抛出异常，优雅退出而非 PHP 崩溃
+                    break;
+                }
                 flush();
             }
         }, $response->getStatusCode(), $headers);
