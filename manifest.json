@@ -9,5 +9,6 @@
         "cmspro": ">=5.0.0"
     },
     "providers": ["ServiceProvider"],
-    "install": "Install"
+    "install": "Install",
+    "runtime_files": []
 }
